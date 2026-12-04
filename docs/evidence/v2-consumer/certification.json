@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.3.0",
   "installedFrom": "npm pack tarballs, no workspace links",
   "production": "vite build + vite preview in chromium",
   "typeChecks": [
@@ -21,7 +21,10 @@
     "untitled SnackbarV2 rejected",
     "SkeletonV2 with content rejected",
     "AvatarV2 without alt or status label rejected",
-    "unnamed AvatarGroupV2 rejected"
+    "unnamed AvatarGroupV2 rejected",
+    "NavigationItemV2 without label or with an unknown orientation rejected",
+    "ListItemV2 without title or with an unknown density rejected",
+    "CheckboxV2 with an unknown shape or an unnamed circle rejected"
   ],
   "scopes": 13,
   "states": 312,
@@ -31,12 +34,13 @@
   "overlays": 342,
   "status": 416,
   "forcedColors": 10,
-  "checks": 1846,
+  "checks": 1937,
   "minimumText": 4.79,
   "minimumBoundary": 4.07,
   "minimumFocus": 6.43,
   "axeViolations": 0,
-  "axeRulesPassed": 31,
+  "axeRulesPassed": 33,
+  "adaptive": 13,
   "openAxeRuns": 12,
   "axeIncomplete": [],
   "axeExcluded": [

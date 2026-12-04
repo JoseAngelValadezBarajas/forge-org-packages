@@ -24,7 +24,7 @@ export type { TextInputV2Props, TextInputV2Size } from './componentsV2/forms/Tex
 export { SelectV2 } from './componentsV2/forms/SelectV2';
 export type { SelectV2Props, SelectV2Size } from './componentsV2/forms/SelectV2';
 export { CheckboxV2 } from './componentsV2/forms/CheckboxV2';
-export type { CheckboxV2Props } from './componentsV2/forms/CheckboxV2';
+export type { CheckboxV2Props, CheckboxV2Shape } from './componentsV2/forms/CheckboxV2';
 export { SwitchV2 } from './componentsV2/forms/SwitchV2';
 export type { SwitchV2Props } from './componentsV2/forms/SwitchV2';
 export { TextInput } from './components/forms/TextInput';
@@ -184,3 +184,13 @@ export type {
   StatisticV2TrendIntent,
   StatisticV2Variant,
 } from './componentsV2/data-display/StatisticV2';
+
+// Adaptive UI (V2)
+export { NavigationItemV2 } from './componentsV2/navigation/NavigationItemV2';
+export type {
+  NavigationItemV2Current,
+  NavigationItemV2Orientation,
+  NavigationItemV2Props,
+} from './componentsV2/navigation/NavigationItemV2';
+export { ListItemV2 } from './componentsV2/data-display/ListItemV2';
+export type { ListItemV2Density, ListItemV2Props } from './componentsV2/data-display/ListItemV2';

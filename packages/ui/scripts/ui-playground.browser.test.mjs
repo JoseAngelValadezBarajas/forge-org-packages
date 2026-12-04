@@ -560,3 +560,127 @@ test('ButtonV2 follows the Theme Engine across geometry, states and presets', as
     await server.close();
   }
 });
+
+test('Adaptive UI: NavigationItemV2, ListItemV2 and the circular CheckboxV2 work in the component host', async () => {
+  const server = await createServer({
+    configFile: false,
+    root: join(root, 'playground/ui'),
+    server: { host: '127.0.0.1', port: 0, strictPort: true },
+  });
+  let browser;
+  try {
+    await server.listen();
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    const open = async (name, testId) => {
+      await page.goto(`${server.resolvedUrls.local[0]}#/${name}`);
+      await page.getByRole('heading', { level: 1, name, exact: true }).waitFor();
+      await page.getByTestId(testId).waitFor();
+    };
+    const style = (id, property) => page.getByTestId(id).evaluate((element, key) => getComputedStyle(element)[key], property);
+    const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+    const evidence = process.env.ADAPTIVE_EVIDENCE;
+    const shoot = async (name) => { if (evidence) await page.locator('.component-page').screenshot({ path: join(evidence, `${name}.png`) }); };
+
+    // Sidebar: aria-current follows a click, Tab skips the disabled link, no tab semantics.
+    await open('NavigationItemV2', 'sidebar-home');
+    assert.equal(await page.getByRole('tab').count(), 0);
+    assert.equal(await page.getByTestId('sidebar-home').getAttribute('aria-current'), 'page');
+    await page.getByTestId('sidebar-tags').click();
+    assert.equal(await page.getByTestId('sidebar-tags').getAttribute('aria-current'), 'page');
+    assert.equal(await page.getByTestId('sidebar-home').getAttribute('aria-current'), null);
+    await page.getByTestId('sidebar-collections').focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.testid), 'sidebar-tags');
+    await page.keyboard.press('Tab');
+    assert.notEqual(await page.evaluate(() => document.activeElement?.dataset.testid), 'sidebar-disabled');
+    assert.equal(await style('sidebar-home', 'minHeight'), '40px');
+    assert.equal(await style('sidebar-disabled', 'opacity'), '0.65');
+    assert.equal(await page.getByTestId('nav-router').getAttribute('data-router-to'), '/collections');
+    await shoot('navigation-item-forge-dark');
+
+    // Bottom navigation at phone width: keyboard activation, target size, no overflow.
+    await page.setViewportSize({ width: 375, height: 800 });
+    await open('NavigationItemV2', 'bottom-home');
+    for (const id of ['bottom-home', 'bottom-calendar']) {
+      const box = await page.getByTestId(id).boundingBox();
+      assert.ok(box.width >= 72 && box.height >= 64, `${id} ${box.width}x${box.height}`);
+    }
+    await page.getByTestId('bottom-collections').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.getByTestId('bottom-collections').getAttribute('aria-current'), 'page');
+    assert.equal(await noOverflow(), true, 'NavigationItemV2 at 375px');
+    const phone = await page.getByTestId('phone-frame').boundingBox();
+    assert.ok(phone.width <= 375);
+    await shoot('navigation-item-375');
+
+    // ListItemV2: independent selection and contextual actions.
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open('ListItemV2', 'list-selectable');
+    assert.equal(await page.locator('[data-testid="list-selectable"] a button, [data-testid="list-selectable"] a input').count(), 0);
+    assert.equal(await page.getByTestId('list-select-1').isChecked(), false);
+    await page.getByTestId('list-select-1').click();
+    assert.equal(await page.getByTestId('list-select-1').isChecked(), true);
+    assert.equal(new URL(page.url()).hash, '#/ListItemV2', 'selecting must not navigate');
+    assert.match(await page.getByTestId('list-selected-count').textContent(), /^2 selected/);
+    await page.getByTestId('list-select-1').focus();
+    await page.keyboard.press('Space');
+    assert.equal(await page.getByTestId('list-select-1').isChecked(), false);
+    assert.equal(await style('list-static-compact', 'minHeight'), '44px');
+    assert.equal(await style('list-static-comfortable', 'minHeight'), '60px');
+    assert.equal(await page.getByTestId('list-static-compact').locator('a, button').count(), 0);
+    assert.equal(await page.getByTestId('list-disabled').getByRole('button').isDisabled(), true);
+
+    await page.getByTestId('list-actions-trigger-0').click();
+    await page.getByRole('menuitem', { name: 'Edit' }).click();
+    assert.equal(await page.getByTestId('list-last-action').textContent(), 'Last action: Edit 1');
+    assert.equal(new URL(page.url()).hash, '#/ListItemV2', 'a menu action must not navigate');
+    await page.getByTestId('list-actions-trigger-1').focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
+    assert.equal(await page.getByTestId('list-last-action').textContent(), 'Last action: Delete 2');
+    await shoot('list-item-forge-dark');
+
+    // Long content on a narrow screen: wraps, no overflow, actions stay inside the row.
+    await page.setViewportSize({ width: 375, height: 800 });
+    await open('ListItemV2', 'narrow-frame');
+    assert.equal(await noOverflow(), true, 'ListItemV2 at 375px');
+    const frame = await page.getByTestId('narrow-frame').boundingBox();
+    for (const trigger of await page.getByTestId('narrow-frame').locator('[data-testid^="narrow-actions-trigger"]').all()) {
+      const box = await trigger.boundingBox();
+      assert.ok(box.x >= frame.x && box.x + box.width <= frame.x + frame.width + 1, 'action stays inside the narrow frame');
+    }
+    await shoot('list-item-375');
+
+    // Circular checkbox: presentation only.
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open('CheckboxV2', 'checkbox-circle');
+    const radius = (id) => page.getByTestId(id).locator('xpath=following-sibling::span[1]').evaluate((element) => getComputedStyle(element).borderTopLeftRadius);
+    assert.equal(await radius('checkbox-circle'), '50%');
+    assert.equal(await radius('checkbox-unchecked'), '5px');
+    assert.equal(await radius('checkbox-square'), '5px');
+    assert.equal(await page.getByTestId('checkbox-circle').getAttribute('type'), 'checkbox');
+    assert.equal(await page.getByTestId('checkbox-circle-mixed').evaluate((element) => element.indeterminate), true);
+    await page.getByTestId('checkbox-circle').focus();
+    await page.keyboard.press('Space');
+    assert.equal(await page.getByTestId('checkbox-circle').isChecked(), true);
+    assert.equal(await page.getByRole('checkbox', { name: 'Circle', exact: true }).count(), 1);
+    await shoot('checkbox-circle-forge-dark');
+
+    // High contrast / forced colors keep the active item and the focus ring visible.
+    await page.emulateMedia({ forcedColors: 'active' });
+    await open('NavigationItemV2', 'sidebar-home');
+    assert.notEqual(await style('sidebar-home', 'outlineStyle'), 'none', 'active item needs an outline in forced colors');
+    await page.emulateMedia({ forcedColors: 'none' });
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser?.close();
+    await server.close();
+  }
+});

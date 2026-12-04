@@ -55,6 +55,14 @@
   transition: background-color var(--cf-v2-selection-transition-duration) ease;
 }
 
+.root[data-shape='circle'] .box {
+  border-radius: 50%;
+}
+
+.root[data-shape='circle'] .input {
+  border-radius: 50%;
+}
+
 .check,
 .mixed {
   position: absolute;

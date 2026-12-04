@@ -8,6 +8,29 @@ here. The three packages share one version. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - Adaptive UI (not yet published)
+
+Every change is additive. Existing exports, props, roles, and appearance stay as
+published in 1.2.0.
+
+### Added
+
+- `forge-ui`: `NavigationItemV2`, a navigation link or button for a sidebar
+  (`orientation="horizontal"`) or a bottom bar (`orientation="vertical"`). It sets
+  `aria-current` when `active`, never uses tab semantics, renders a router link
+  through `as` and `componentProps`, and is not followable or focusable when
+  disabled.
+- `forge-ui`: `ListItemV2`, a composable row with `title`, `secondary`, `start` and
+  `end` slots, `compact` and `comfortable` density, and a static or navigable main
+  control. `start` and `end` sit outside that control, so checkboxes and menus never
+  nest inside a link.
+- `forge-ui`: `CheckboxV2` accepts `shape="square" | "circle"`. Square stays the
+  default and keeps its appearance; circle changes presentation only.
+- `forge-tokens`: V2 geometry for `navigationItem` and `listItem`.
+
+See `docs/design-system/adaptive-ui-v2.md` for the decisions and the Figma
+reconciliation.
+
 ## [1.2.0] - 2026-11-07
 
 Every change is additive. Existing exports, props, roles, and appearance stay as
