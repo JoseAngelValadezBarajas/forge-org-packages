@@ -13,6 +13,16 @@ here. The three packages share one version. The format follows
 Every change is additive. Existing exports, props, roles, and appearance stay as
 published in 1.2.0.
 
+### Verification scope
+
+Browser-certified: the packed tarballs, installed in an isolated consumer, pass the V2
+certification in Chromium, Firefox, and WebKit (Playwright), including axe, contrast, focus,
+and four presets in light, dark, and high contrast. Not covered: Windows WebView2 and Android
+WebView were not run, so touch behavior, the on-screen keyboard, safe areas, and system font
+scaling are unverified on devices. They are checked during the Forge integration, not here.
+Playwright's WebKit does not tab to links, so `NavigationItemV2` link keyboard order is
+certified in Chromium and Firefox only.
+
 ### Added
 
 - `forge-ui`: `NavigationItemV2`, a navigation link or button for a sidebar

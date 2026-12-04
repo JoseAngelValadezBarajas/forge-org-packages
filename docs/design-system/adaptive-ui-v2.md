@@ -72,8 +72,9 @@ with `flex: 1` does not get this shrink behavior; use the grid.
 
 **Known limit:** at 320 px with 1.5× text or more, five cells are about 60 px wide and words such
 as "Today" or "Projects" are broken mid-word (`hyphens: auto` only helps longer words). Nothing
-overflows and every target stays at least 44 px, but it is cramped. Cap text scaling on the bar,
-keep labels short, or use four destinations plus More on very narrow screens. Evidence:
+overflows and every target stays at least 44 px, but it is cramped. System text scaling is
+never disabled or limited: the system setting always wins. Keep labels short, or choose how many
+destinations a very narrow screen shows, in the application. Evidence:
 `docs/evidence/adaptive-ui/bottom-navigation-320-text-1.5x.png`.
 
 ## CheckboxV2 `shape`
