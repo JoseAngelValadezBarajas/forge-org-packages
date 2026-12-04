@@ -296,3 +296,20 @@ function luminance(hex) {
   const lin = (value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
+
+test('adaptive and form geometry stays additive, color-free and keeps the Figma-derived values', () => {
+  assert.deepEqual(geometry.navigationItem, {
+    heightHorizontal: '40px', minHeightVertical: '64px', minWidthVertical: '72px', touchTarget: '44px',
+    paddingInline: '12px', paddingInlineVertical: '4px', paddingBlockVertical: '8px', gap: '8px', gapVertical: '4px',
+    radius: '8px', iconSize: '20px', labelFontSize: '13px', labelFontSizeVertical: '10px', metaFontSize: '11px',
+    fontWeight: '500', focusWidth: '2px', disabledOpacity: '0.65', transitionDuration: '120ms',
+  });
+  assert.equal(geometry.listItem.minHeightCompact, '44px');
+  assert.equal(geometry.listItem.minHeightComfortable, '60px');
+  assert.deepEqual(geometry.textarea, { paddingBlock: '10px', lineHeight: '1.45' });
+  assert.equal(geometry.formField.gap, '6px');
+  const css = generateTokensCss();
+  for (const name of ['--cf-v2-navigation-item-height-horizontal: 40px;', '--cf-v2-list-item-min-height-comfortable: 60px;', '--cf-v2-textarea-padding-block: 10px;', '--cf-v2-form-field-label-font-size: 13px;']) {
+    assert.ok(css.includes(name), name);
+  }
+});

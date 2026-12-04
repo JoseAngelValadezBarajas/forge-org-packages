@@ -7,6 +7,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
+import { inertLinkProps } from '../../inertLink';
 import styles from './NavigationItemV2.module.css';
 
 export type NavigationItemV2Orientation = 'horizontal' | 'vertical';
@@ -26,7 +27,9 @@ type NavigationItemV2Own = {
   /**
    * The element or router link component to render. Defaults to "a" when href is
    * given and "button" otherwise. Router components must forward their ref and
-   * accept className, aria-* and data-* props.
+   * accept className, aria-* and data-* props. While disabled, a link is never
+   * rendered: `as`, `href` and `componentProps` are ignored and an inert span with
+   * role="link" and aria-disabled is shown instead.
    */
   as?: ElementType;
   href?: string;
@@ -56,8 +59,10 @@ export const NavigationItemV2 = forwardRef<HTMLElement, NavigationItemV2Props>(f
   },
   ref,
 ) {
-  const tag: ElementType = as ?? (href === undefined ? 'button' : 'a');
-  const native = typeof tag === 'string';
+  const requested: ElementType = as ?? (href === undefined ? 'button' : 'a');
+  // A disabled link renders as an inert span (see inertLink.ts). A disabled button stays native.
+  const inert = disabled && requested !== 'button';
+  const tag: ElementType = inert ? 'span' : requested;
   const isButton = tag === 'button';
   const vertical = orientation === 'vertical';
 
@@ -72,21 +77,17 @@ export const NavigationItemV2 = forwardRef<HTMLElement, NavigationItemV2Props>(f
   return createElement(
     tag,
     {
-      ...rest,
-      ...componentProps,
+      ...(inert ? inertLinkProps(rest) : { ...rest, ...componentProps }),
       ref,
       ...(isButton ? { type: 'button', disabled } : undefined),
-      ...(!isButton && disabled
-        ? { 'aria-disabled': true, tabIndex: -1 }
-        : undefined),
-      // A disabled link must not be followable: drop the destination.
-      ...(href !== undefined && !(native && disabled) ? { href } : undefined),
+      ...(inert ? { role: 'link', 'aria-disabled': true } : undefined),
+      ...(href !== undefined && !inert ? { href } : undefined),
       ...(active && !disabled ? { 'aria-current': current } : undefined),
       'data-orientation': orientation,
       'data-active': active && !disabled ? '' : undefined,
       'data-disabled': disabled ? '' : undefined,
       className: [styles.root, className].filter(Boolean).join(' '),
-      onClick: handleClick,
+      ...(inert ? undefined : { onClick: handleClick }),
     },
     icon != null && (
       <span className={styles.icon} aria-hidden="true">

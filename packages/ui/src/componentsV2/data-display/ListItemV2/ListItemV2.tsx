@@ -9,6 +9,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
+import { inertLinkProps } from '../../inertLink';
 import styles from './ListItemV2.module.css';
 
 export type ListItemV2Density = 'compact' | 'comfortable';
@@ -31,7 +32,11 @@ type ListItemV2Own = {
   control?: ElementType;
   /** Shows a trailing chevron on a navigable row. Defaults to true. */
   chevron?: boolean;
-  /** Disables the main area. Controls placed in start and end keep their own disabled state. */
+  /**
+   * Disables the main area. A disabled link is never rendered: href, control and
+   * controlProps (except className and aria-/data- props) are ignored and an inert span with
+   * role="link" and aria-disabled is shown. Controls in start and end keep their own state.
+   */
   disabled?: boolean;
   /** Props for the main control, such as target, rel or aria-label. */
   controlProps?: Omit<AnchorHTMLAttributes<HTMLElement>, 'href' | 'children' | 'onClick'> & Record<string, unknown>;
@@ -59,7 +64,10 @@ export const ListItemV2 = forwardRef<HTMLElement, ListItemV2Props>(function List
   ref,
 ) {
   const navigable = href !== undefined || onPress !== undefined || control !== undefined;
-  const tag: ElementType = control ?? (href === undefined ? 'button' : 'a');
+  const requested: ElementType = control ?? (href === undefined ? 'button' : 'a');
+  // A disabled link renders as an inert span (see inertLink.ts). A disabled button stays native.
+  const inert = disabled && requested !== 'button';
+  const tag: ElementType = inert ? 'span' : requested;
   const isButton = tag === 'button';
 
   const content = (
@@ -80,15 +88,19 @@ export const ListItemV2 = forwardRef<HTMLElement, ListItemV2Props>(function List
     ? createElement(
         tag,
         {
-          ...controlProps,
+          ...(inert ? inertLinkProps(controlProps ?? {}) : controlProps),
           ...(isButton ? { type: 'button', disabled } : undefined),
-          ...(!isButton && disabled ? { 'aria-disabled': true, tabIndex: -1 } : undefined),
-          ...(href !== undefined && !(typeof tag === 'string' && disabled) ? { href } : undefined),
+          ...(inert ? { role: 'link', 'aria-disabled': true } : undefined),
+          ...(href !== undefined && !inert ? { href } : undefined),
           className: [styles.main, controlProps?.className].filter(Boolean).join(' '),
-          onClick: (event: MouseEvent<HTMLElement>) => {
-            if (disabled) event.preventDefault();
-            else onPress?.(event);
-          },
+          ...(inert
+            ? undefined
+            : {
+                onClick: (event: MouseEvent<HTMLElement>) => {
+                  if (disabled) event.preventDefault();
+                  else onPress?.(event);
+                },
+              }),
         },
         content,
       )

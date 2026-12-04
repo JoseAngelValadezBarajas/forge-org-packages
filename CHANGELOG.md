@@ -8,7 +8,7 @@ here. The three packages share one version. The format follows
 
 ## [Unreleased]
 
-## [1.3.0] - Adaptive UI (not yet published)
+## [1.3.0] - Adaptive UI and form foundations (not yet published)
 
 Every change is additive. Existing exports, props, roles, and appearance stay as
 published in 1.2.0.
@@ -26,10 +26,21 @@ published in 1.2.0.
   nest inside a link.
 - `forge-ui`: `CheckboxV2` accepts `shape="square" | "circle"`. Square stays the
   default and keeps its appearance; circle changes presentation only.
-- `forge-tokens`: V2 geometry for `navigationItem` and `listItem`.
+- `forge-ui`: `TextareaV2`, a native multiline field with `sm | md | lg` sizes, vertical or no
+  resizing, and the same states and roles as `TextInputV2`.
+- `forge-ui`: `FormFieldV2`, a visible label, required indicator, hint and error wired to one
+  control through a stable `id` and `aria-describedby`, with `aria-invalid` and `aria-required`. It
+  takes a render function or a single element, owns no validation and needs no form library.
+- `forge-tokens`: V2 geometry for `navigationItem`, `listItem`, `textarea` and `formField`.
 
-See `docs/design-system/adaptive-ui-v2.md` for the decisions and the Figma
-reconciliation.
+### Changed
+
+- `NavigationItemV2` and `ListItemV2`: a disabled link is no longer rendered as a link. It becomes an
+  inert `span` with `role="link"` and `aria-disabled="true"`, so no router component can navigate from
+  it. `NavigationItemV2` vertical items use `min-width: min(72px, 100%)` so five fit in a 320 px grid.
+  These components are unreleased, so nothing published changes.
+
+See `docs/design-system/adaptive-ui-v2.md` and `docs/design-system/form-foundations-v2.md`.
 
 ## [1.2.0] - 2026-11-07
 

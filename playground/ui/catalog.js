@@ -8,6 +8,8 @@ const groups = {
   Forms: [
     ['TextInputV2', 'A native text primitive driven by Theme Engine roles.', '<TextInputV2 aria-label="Project name" size="md" value={name} onChange={e => setName(e.target.value)} />', 'const [name, setName] = useState("Atlas");'],
     ['SelectV2', 'A native select trigger driven by Theme Engine roles.', '<SelectV2 aria-label="Environment" value={env} onChange={e => setEnv(e.target.value)}><option value="">Choose an option</option><option>Production</option></SelectV2>', 'const [env, setEnv] = useState("");'],
+    ['FormFieldV2', 'A label, hint and error wired to one control with stable ids.', '<FormFieldV2 label="Project name" required hint="Shown in your workspace.">{(control) => <TextInputV2 {...control} />}</FormFieldV2>', '', ['TextInputV2']],
+    ['TextareaV2', 'A native multiline field driven by Theme Engine roles.', '<TextareaV2 aria-label="Notes" size="md" rows={4} value={notes} onChange={e => setNotes(e.target.value)} />', 'const [notes, setNotes] = useState("");'],
     ['CheckboxV2', 'A native checkbox with a 44 px target, mixed state and a square or circle shape.', '<CheckboxV2 checked={checked} onChange={e => setChecked(e.target.checked)}>Email updates</CheckboxV2>', 'const [checked, setChecked] = useState(true);'],
     ['SwitchV2', 'A native switch with a 44 px target.', '<SwitchV2 checked={enabled} onChange={e => setEnabled(e.target.checked)}>Notifications</SwitchV2>', 'const [enabled, setEnabled] = useState(true);'],
     ['TextInput','Single-line text. Also exported as Input.', '<TextInput aria-label="Project name" value={name} onChange={e => setName(e.target.value)} />', 'const [name, setName] = useState("Atlas");'],

@@ -610,7 +610,7 @@ test('Adaptive UI: NavigationItemV2, ListItemV2 and the circular CheckboxV2 work
     await open('NavigationItemV2', 'bottom-home');
     for (const id of ['bottom-home', 'bottom-calendar']) {
       const box = await page.getByTestId(id).boundingBox();
-      assert.ok(box.width >= 72 && box.height >= 64, `${id} ${box.width}x${box.height}`);
+      assert.ok(box.width >= 44 && box.height >= 64, `${id} ${box.width}x${box.height}`);
     }
     await page.getByTestId('bottom-collections').focus();
     await page.keyboard.press('Enter');
@@ -677,6 +677,209 @@ test('Adaptive UI: NavigationItemV2, ListItemV2 and the circular CheckboxV2 work
     await page.emulateMedia({ forcedColors: 'active' });
     await open('NavigationItemV2', 'sidebar-home');
     assert.notEqual(await style('sidebar-home', 'outlineStyle'), 'none', 'active item needs an outline in forced colors');
+    await page.emulateMedia({ forcedColors: 'none' });
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser?.close();
+    await server.close();
+  }
+});
+
+test('Adaptive UI: five-destination bottom navigation fits phone widths and text scaling, and disabled links cannot navigate', async () => {
+  const server = await createServer({
+    configFile: false,
+    root: join(root, 'playground/ui'),
+    server: { host: '127.0.0.1', port: 0, strictPort: true },
+  });
+  let browser;
+  try {
+    await server.listen();
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 375, height: 800 }, reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    const evidence = process.env.ADAPTIVE_EVIDENCE;
+    const url = `${server.resolvedUrls.local[0]}#/NavigationItemV2`;
+    // Android and Windows text scaling multiply font sizes; emulate it by scaling every computed size.
+    const scaleText = (factor) => page.getByTestId('five-frame').evaluate((frame, scale) => {
+      for (const element of [frame, ...frame.querySelectorAll('*')]) {
+        element.style.fontSize = `${parseFloat(getComputedStyle(element).fontSize) * scale}px`;
+      }
+    }, factor);
+    const unscale = () => page.getByTestId('five-frame').evaluate((frame) => {
+      for (const element of [frame, ...frame.querySelectorAll('*')]) element.style.fontSize = '';
+    });
+
+    for (const width of [320, 360, 375, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(url);
+      await page.reload();
+      await page.getByTestId('five-today').waitFor();
+      // Pin the frame to the full viewport width, like a real bottom bar, instead of the host's padded column.
+      await page.getByTestId('five-frame').evaluate((frame) => {
+        frame.style.cssText = 'position:fixed;left:0;bottom:0;width:100vw;z-index:10';
+      });
+      for (const scale of [1, 1.5, 2]) {
+        await scaleText(scale);
+        const where = `${width}px at ${scale}x text`;
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, `page overflow, ${where}`);
+        const frame = await page.getByTestId('five-frame').boundingBox();
+        assert.ok(Math.abs(frame.width - width) < 1, `frame is ${frame.width}px wide, expected ${width}`);
+        assert.equal(await page.getByTestId('five-frame').evaluate((element) => element.scrollWidth <= element.clientWidth), true, `frame overflow, ${where}`);
+        for (const prefix of ['five', 'long5']) {
+          const bar = await page.getByTestId(`${prefix}-bar`).boundingBox();
+          assert.ok(bar.x >= frame.x - 0.5 && bar.x + bar.width <= frame.x + frame.width + 0.5, `${prefix} bar inside its frame, ${where}`);
+          for (const id of ['today', 'inbox', 'upcoming', 'projects', 'more']) {
+            const item = page.getByTestId(`${prefix}-${id}`);
+            const box = await item.boundingBox();
+            assert.ok(box.x >= bar.x - 0.5 && box.x + box.width <= bar.x + bar.width + 0.5, `${prefix}-${id} inside the bar, ${where}`);
+            assert.ok(box.width >= 44 && box.height >= 44, `${prefix}-${id} touch target ${box.width}x${box.height}, ${where}`);
+            const clipped = await item.evaluate((element) => element.scrollWidth > element.clientWidth + 1);
+            assert.equal(clipped, false, `${prefix}-${id} label overflows, ${where}`);
+          }
+        }
+      }
+      await unscale();
+    }
+    await page.getByTestId('five-frame').evaluate((frame) => { frame.style.cssText = ''; });
+    assert.equal(await page.getByTestId('five-today').getAttribute('aria-current'), 'page');
+    await page.getByTestId('five-projects').click();
+    assert.equal(await page.getByTestId('five-projects').getAttribute('aria-current'), 'page');
+    assert.equal(await page.getByTestId('five-today').getAttribute('aria-current'), null);
+    if (evidence) {
+      await page.setViewportSize({ width: 320, height: 800 });
+      await scaleText(1.5);
+      await page.getByTestId('five-frame').screenshot({ path: join(evidence, 'bottom-navigation-320-text-1.5x.png') });
+      await unscale();
+    }
+
+    // A disabled router-style link is inert: not an anchor, no destination, not focusable.
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(url);
+    await page.reload();
+    const blocked = page.getByTestId('nav-router-disabled');
+    await blocked.waitFor();
+    assert.equal(await blocked.evaluate((element) => element.tagName), 'SPAN');
+    assert.equal(await blocked.getAttribute('role'), 'link');
+    assert.equal(await blocked.getAttribute('aria-disabled'), 'true');
+    for (const attribute of ['href', 'data-router-to', 'tabindex']) assert.equal(await blocked.getAttribute(attribute), null, attribute);
+    const hash = await page.evaluate(() => location.hash);
+    await blocked.click({ force: true });
+    await blocked.click({ button: 'middle', force: true });
+    await blocked.click({ button: 'right', force: true });
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => location.hash), hash, 'disabled link must not navigate');
+    assert.equal(await page.context().pages().length, 1, 'no new tab');
+    await blocked.focus().catch(() => {});
+    assert.equal(await blocked.evaluate((element) => document.activeElement === element), false, 'inert link takes no focus');
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser?.close();
+    await server.close();
+  }
+});
+
+test('Form foundations: FormFieldV2 and TextareaV2 work in the component host', async () => {
+  const server = await createServer({
+    configFile: false,
+    root: join(root, 'playground/ui'),
+    server: { host: '127.0.0.1', port: 0, strictPort: true },
+  });
+  let browser;
+  try {
+    await server.listen();
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    const open = async (name, testId) => {
+      await page.goto(`${server.resolvedUrls.local[0]}#/${name}`);
+      await page.getByRole('heading', { level: 1, name, exact: true }).waitFor();
+      await page.getByTestId(testId).waitFor();
+    };
+    const style = (id, property) => page.getByTestId(id).evaluate((element, key) => getComputedStyle(element)[key], property);
+    const role = (name) => page.locator('.theme-preview').evaluate((element, token) => getComputedStyle(element).getPropertyValue(token).trim(), `--cf-v2-${name}`);
+    const evidence = process.env.ADAPTIVE_EVIDENCE;
+    const shoot = async (name) => { if (evidence) await page.locator('.component-page').screenshot({ path: join(evidence, `${name}.png`) }); };
+
+    await open('TextareaV2', 'textarea-md');
+    assert.equal(await page.getByTestId('textarea-md').evaluate((element) => element.tagName), 'TEXTAREA');
+    for (const [size, minHeight, fontSize] of [['sm', '32px', '12px'], ['md', '40px', '14px'], ['lg', '48px', '16px']]) {
+      assert.equal(await style(`textarea-${size}`, 'minHeight'), minHeight);
+      assert.equal(await style(`textarea-${size}`, 'fontSize'), fontSize);
+      assert.equal(await style(`textarea-${size}`, 'borderTopLeftRadius'), '10px');
+      assert.equal(await style(`textarea-${size}`, 'paddingLeft'), '12px');
+    }
+    assert.equal(await style('textarea-vertical', 'resize'), 'vertical');
+    assert.equal(await style('textarea-none', 'resize'), 'none');
+    assert.equal(await style('textarea-default', 'backgroundColor'), rgb(await role('surface-container')));
+    assert.equal(await style('textarea-disabled', 'backgroundColor'), rgb(await role('disabled')));
+    assert.equal(await style('textarea-invalid', 'outlineColor'), rgb(await role('error')));
+    await page.getByTestId('textarea-readonly').focus();
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.testid), 'textarea-readonly', 'read only stays focusable');
+    await page.getByTestId('textarea-disabled').click({ force: true });
+    assert.notEqual(await page.evaluate(() => document.activeElement?.dataset.testid), 'textarea-disabled');
+    await page.getByTestId('textarea-default').focus();
+    assert.equal(await style('textarea-default', 'outlineColor'), rgb(await role('focus-ring')));
+    assert.equal(await style('textarea-default', 'outlineWidth'), '2px');
+    await page.getByTestId('textarea-controlled').fill('a\nb\nc');
+    assert.equal(await page.getByTestId('textarea-count').textContent(), '5 characters, 3 lines');
+    await page.getByTestId('textarea-controlled').press('Enter');
+    assert.match(await page.getByTestId('textarea-count').textContent(), /4 lines/);
+    await shoot('textarea-forge-dark');
+
+    await open('FormFieldV2', 'signup-form');
+    const name = page.getByLabel('Project name');
+    assert.equal(await page.getByTestId('input-name').getAttribute('id'), await page.getByText('Project name').first().getAttribute('for'));
+    assert.equal(await name.getAttribute('aria-required'), 'true');
+    assert.equal(await name.getAttribute('aria-invalid'), null);
+    assert.equal(await page.getByTestId('form-result').textContent(), '');
+    await page.getByTestId('submit').click();
+    assert.equal(await name.getAttribute('aria-invalid'), 'true');
+    const error = page.getByTestId('field-name').getByText('Enter a project name.');
+    await error.waitFor();
+    const describedBy = (await name.getAttribute('aria-describedby')).split(' ');
+    assert.equal(describedBy.length, 2);
+    assert.equal(await page.evaluate((ids) => ids.map((id) => document.getElementById(id)?.textContent).join('|'), describedBy), 'Shown in your workspace.|Enter a project name.');
+    assert.equal(await style('field-name', 'rowGap'), '6px');
+    assert.equal(await error.evaluate((element) => getComputedStyle(element).color), rgb(await role('on-surface')), 'error text keeps full contrast');
+    assert.equal(await page.getByTestId('field-name').locator('svg').count(), 1, 'error has a non-color cue');
+    await name.fill('Atlas');
+    await page.getByTestId('submit').click();
+    assert.equal(await name.getAttribute('aria-invalid'), null);
+    assert.equal(await page.getByTestId('form-result').textContent(), 'Valid: nothing was sent.');
+    await page.getByTestId('textarea-notes').fill('x'.repeat(41));
+    await page.getByTestId('submit').click();
+    assert.equal(await page.getByTestId('textarea-notes').getAttribute('aria-invalid'), 'true');
+    assert.equal(await page.getByLabel('Environment').evaluate((element) => element.tagName), 'SELECT');
+    // Keyboard: label click focuses the control.
+    await page.getByText('Notes', { exact: true }).click();
+    assert.equal(await page.evaluate(() => document.activeElement?.dataset.testid), 'textarea-notes');
+    await shoot('form-field-forge-dark');
+
+    // Long text wraps on a phone without horizontal overflow.
+    await page.setViewportSize({ width: 320, height: 800 });
+    for (const [pageName, testId] of [['FormFieldV2', 'field-long'], ['TextareaV2', 'textarea-md']]) {
+      await open(pageName, testId);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, `${pageName} at 320px`);
+    }
+    await open('FormFieldV2', 'field-long');
+    assert.equal(await page.getByTestId('field-long').evaluate((element) => element.scrollWidth <= element.clientWidth + 1), true, 'long field content wraps');
+    await shoot('form-field-320');
+
+    // Forced colors keep a visible border and focus outline on the textarea.
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.emulateMedia({ forcedColors: 'active' });
+    await open('TextareaV2', 'textarea-default');
+    await page.getByTestId('textarea-default').focus();
+    assert.notEqual(await style('textarea-default', 'outlineStyle'), 'none');
+    assert.notEqual(await style('textarea-default', 'borderTopStyle'), 'none');
     await page.emulateMedia({ forcedColors: 'none' });
     assert.deepEqual(errors, []);
   } finally {

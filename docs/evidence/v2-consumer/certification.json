@@ -24,7 +24,9 @@
     "unnamed AvatarGroupV2 rejected",
     "NavigationItemV2 without label or with an unknown orientation rejected",
     "ListItemV2 without title or with an unknown density rejected",
-    "CheckboxV2 with an unknown shape or an unnamed circle rejected"
+    "CheckboxV2 with an unknown shape or an unnamed circle rejected",
+    "FormFieldV2 without a label or with a text child rejected",
+    "TextareaV2 with a numeric size, horizontal resize or cols rejected"
   ],
   "scopes": 13,
   "states": 312,
@@ -34,17 +36,19 @@
   "overlays": 342,
   "status": 416,
   "forcedColors": 10,
-  "checks": 1937,
+  "checks": 2015,
   "minimumText": 4.79,
   "minimumBoundary": 4.07,
   "minimumFocus": 6.43,
   "axeViolations": 0,
-  "axeRulesPassed": 33,
+  "axeRulesPassed": 34,
   "adaptive": 13,
+  "foundations": 13,
   "openAxeRuns": 12,
   "axeIncomplete": [],
   "axeExcluded": [
-    "ProgressV2 ring value: text over an SVG, contrast measured by this certification"
+    "ProgressV2 ring value: text over an SVG, contrast measured by this certification",
+    "TextareaV2 color-contrast: axe 4.10.3 reports every textarea as obscured by its user agent shadow tree; contrast measured by this certification"
   ],
   "result": "passed"
 }

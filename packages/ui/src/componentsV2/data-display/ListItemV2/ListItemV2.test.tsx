@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
-import { createRef } from 'react';
+import { createRef, type MouseEvent, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CheckboxV2 } from '../../forms/CheckboxV2';
 import { ListItemV2 } from './ListItemV2';
@@ -82,12 +82,41 @@ describe('ListItemV2', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  it('makes a disabled link unfollowable', () => {
-    render(<ListItemV2 title="Record" href="/r/1" disabled />);
-    const link = screen.getByText('Record').closest('a') as HTMLAnchorElement;
-    expect(link).not.toHaveAttribute('href');
-    expect(link).toHaveAttribute('aria-disabled', 'true');
-    expect(link).toHaveAttribute('tabindex', '-1');
+  it('renders a disabled link as an inert span', () => {
+    const onPress = vi.fn();
+    render(<ListItemV2 title="Record" href="/r/1" onPress={onPress} disabled controlProps={{ target: '_blank', 'aria-label': 'Open record' }} />);
+    const item = screen.getByRole('link', { name: 'Open record' });
+    expect(item.tagName).toBe('SPAN');
+    for (const attribute of ['href', 'target', 'tabindex']) expect(item).not.toHaveAttribute(attribute);
+    expect(item).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(item);
+    fireEvent(item, new MouseEvent('auxclick', { bubbles: true, button: 1 }));
+    fireEvent.contextMenu(item);
+    expect(onPress).not.toHaveBeenCalled();
+    item.focus();
+    expect(item).not.toHaveFocus();
+  });
+
+  it('never renders a custom control while disabled', () => {
+    const Control = vi.fn(({ children, ...props }: { children?: ReactNode; to?: string }) => (
+      <a href={props.to} {...props}>
+        {children}
+      </a>
+    ));
+    const { rerender } = render(<ListItemV2 title="Record" control={Control} controlProps={{ to: '/r' }} />);
+    expect(Control).toHaveBeenCalled();
+    Control.mockClear();
+    rerender(<ListItemV2 title="Record" control={Control} controlProps={{ to: '/r' }} disabled />);
+    expect(Control).not.toHaveBeenCalled();
+    expect(document.querySelector('a')).toBeNull();
+    expect(screen.getByRole('link')).not.toHaveAttribute('to');
+  });
+
+  it('calls onPress for an enabled link and lets the handler cancel navigation', () => {
+    const onPress = vi.fn((event: MouseEvent<HTMLElement>) => event.preventDefault());
+    render(<ListItemV2 title="Record" href="/r/1" onPress={onPress} />);
+    expect(fireEvent.click(screen.getByRole('link'))).toBe(false);
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 
   it('hides the chevron on request and passes control props through', () => {

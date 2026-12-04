@@ -4,6 +4,8 @@ import { Calendar, Edit, Folder, Home, MoreVertical, Settings, Tag, Trash } from
 import { PresetMatrix, Section } from './button-v2.js';
 
 const h = React.createElement;
+// The host is not a router: row links only demonstrate onPress, so they never leave the page.
+const preventNavigation = (event) => event.preventDefault();
 const destinations = [
   ['home', 'Home', Home],
   ['collections', 'Collections', Folder],
@@ -40,11 +42,43 @@ function BottomBar() {
   );
 }
 
+const forgeDestinations = [
+  ['today', 'Today', Home],
+  ['inbox', 'Inbox', Folder],
+  ['upcoming', 'Upcoming', Calendar],
+  ['projects', 'Projects', Tag],
+  ['more', 'More', Settings],
+];
+const longDestinations = [
+  ['today', 'Today and overdue', Home],
+  ['inbox', 'Inbox and captured', Folder],
+  ['upcoming', 'Upcoming this week', Calendar],
+  ['projects', 'Projects and areas', Tag],
+  ['more', 'More options', Settings],
+];
+
+// Bottom navigation is a composition, not a component: a grid of equal cells, one NavigationItemV2 each.
+function FiveDestinations({ items, prefix, label }) {
+  const [current, pick] = useCurrent('today');
+  return h('nav', { 'aria-label': label, className: 'adaptive-bottom', style: { '--adaptive-count': items.length }, 'data-testid': `${prefix}-bar` },
+    ...items.map(([id, text, Icon]) => h(NavigationItemV2, {
+      key: id, orientation: 'vertical', href: `#/NavigationItemV2/${id}`, label: text, icon: h(Icon), active: current === id, onClick: pick(id),
+      'data-testid': `${prefix}-${id}`,
+    })));
+}
+
 export function NavigationItemV2Host() {
   return h('section', { className: 'button-host', 'aria-label': 'NavigationItemV2' },
     h(Section, { title: 'Sidebar', note: 'Horizontal layout, 40 px (44 px on touch). aria-current="page" marks the active link; this is navigation, not tabs. The host prevents real navigation.' }, h(Sidebar)),
-    h(Section, { title: 'Bottom navigation', note: 'Vertical layout, at least 72 × 64 px. The frame below is 375 px wide, like a phone, and must not scroll sideways.' },
+    h(Section, { title: 'Bottom navigation', note: 'Vertical layout, at least 64 px tall and up to 72 px wide; in a narrow grid cell it shrinks to the cell (never below the 44 px touch target in the five-destination bar). The frame below is 375 px wide, like a phone, and must not scroll sideways.' },
       h('div', { className: 'adaptive-phone', 'data-testid': 'phone-frame' }, h(BottomBar))),
+    h(Section, { title: 'Five destinations', note: 'A Forge-style bar: Today, Inbox, Upcoming, Projects and More. A grid of equal cells (repeat(5, minmax(0, 1fr))) is enough; no bar component is needed. It fits from 320 px up and wraps long labels.' },
+      h('div', { className: 'adaptive-bottom-frame', 'data-testid': 'five-frame' },
+        h(FiveDestinations, { items: forgeDestinations, prefix: 'five', label: 'Five destination demo' }),
+        h(FiveDestinations, { items: longDestinations, prefix: 'long5', label: 'Long label five destination demo' }))),
+    h(Section, { title: 'Disabled destination', note: 'A disabled link is not rendered as a link: it is an inert span with role="link" and aria-disabled, so no click, key, auxiliary click or context menu can navigate.' },
+      h('nav', { 'aria-label': 'Disabled demo', className: 'adaptive-sidebar' },
+        h(NavigationItemV2, { as: RouterLinkStandIn, componentProps: { to: '/blocked' }, label: 'Blocked router link', icon: h(Settings), disabled: true, 'data-testid': 'nav-router-disabled' }))),
     h(Section, { title: 'Long labels', note: 'Labels wrap instead of clipping or overflowing.' },
       h('nav', { 'aria-label': 'Long label demo', className: 'adaptive-sidebar' },
         h(NavigationItemV2, { href: '#/NavigationItemV2/long', label: 'An extraordinarily long destination label that has to wrap onto more lines', icon: h(Tag), 'data-testid': 'nav-long' }))),
@@ -81,7 +115,7 @@ function SelectableList() {
     h('ul', { className: 'adaptive-list', 'aria-label': 'Selectable records', 'data-testid': 'list-selectable' },
       ...records.map(([title, secondary, , tone, status], index) => h(ListItemV2, {
         key: index, as: 'li', density: 'comfortable', title, secondary,
-        href: `#/ListItemV2/${index}`, controlProps: { onClick: (event) => event.preventDefault() },
+        href: `#/ListItemV2/${index}`, onPress: preventNavigation,
         start: h(CheckboxV2, { shape: 'circle', 'aria-label': `Select ${index + 1}`, checked: selected.has(String(index)), onChange: toggle(String(index)), 'data-testid': `list-select-${index}` }),
         end: h(BadgeV2, { tone, variant: 'subtle', size: 'sm' }, status),
         'data-testid': `list-selectable-${index}`,
@@ -96,7 +130,7 @@ function ActionList({ prefix = 'list' }) {
     h('ul', { className: 'adaptive-list', 'aria-label': 'Records with actions', 'data-testid': `${prefix}-actions` },
       ...records.map(([title, secondary, person], index) => h(ListItemV2, {
         key: index, as: 'li', title, secondary, density: 'comfortable',
-        href: `#/ListItemV2/${index}`, controlProps: { onClick: (event) => event.preventDefault() },
+        href: `#/ListItemV2/${index}`, onPress: preventNavigation,
         start: h(AvatarV2, { alt: person, initials: person.split(' ').map((part) => part[0]).join(''), size: 'sm' }),
         end: h(DropdownMenuV2, {
           trigger: h(ButtonV2, { variant: 'ghost', size: 'sm', 'aria-label': `Actions for ${title.slice(0, 24)}`, iconStart: h(MoreVertical), 'data-testid': `${prefix}-actions-trigger-${index}` }),
@@ -118,8 +152,8 @@ export function ListItemV2Host() {
       h('ul', { className: 'adaptive-list' },
         h(ListItemV2, { as: 'li', title: 'Static, compact', 'data-testid': 'list-static-compact' }),
         h(ListItemV2, { as: 'li', density: 'comfortable', title: 'Static, comfortable', secondary: 'Supporting information', 'data-testid': 'list-static-comfortable' }),
-        h(ListItemV2, { as: 'li', title: 'Navigable, compact', href: '#/ListItemV2/a', controlProps: { onClick: (event) => event.preventDefault() }, 'data-testid': 'list-nav-compact' }),
-        h(ListItemV2, { as: 'li', density: 'comfortable', title: 'Navigable, comfortable', secondary: 'Supporting information', href: '#/ListItemV2/b', controlProps: { onClick: (event) => event.preventDefault() }, 'data-testid': 'list-nav-comfortable' }),
+        h(ListItemV2, { as: 'li', title: 'Navigable, compact', href: '#/ListItemV2/a', onPress: preventNavigation, 'data-testid': 'list-nav-compact' }),
+        h(ListItemV2, { as: 'li', density: 'comfortable', title: 'Navigable, comfortable', secondary: 'Supporting information', href: '#/ListItemV2/b', onPress: preventNavigation, 'data-testid': 'list-nav-comfortable' }),
         h(ListItemV2, { as: 'li', density: 'comfortable', title: 'Disabled', secondary: 'The main control is disabled', onPress: () => {}, disabled: true, 'data-testid': 'list-disabled' }),
       )),
     h(Section, { title: 'Independent selection', note: 'The circular CheckboxV2 sits outside the row link. Toggling it never navigates, and the row link never toggles it.' }, h(SelectableList)),

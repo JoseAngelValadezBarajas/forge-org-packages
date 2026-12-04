@@ -56,15 +56,51 @@ describe('NavigationItemV2', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('makes a disabled link unfollowable and unfocusable', () => {
+  it('renders a disabled link as an inert span that cannot be followed or focused', () => {
     const onClick = vi.fn();
-    render(<NavigationItemV2 href="/x" label="Off" disabled onClick={onClick} />);
-    const link = screen.getByText('Off').closest('a') as HTMLAnchorElement;
-    expect(link).not.toHaveAttribute('href');
-    expect(link).toHaveAttribute('aria-disabled', 'true');
-    expect(link).toHaveAttribute('tabindex', '-1');
-    expect(fireEvent.click(link)).toBe(false);
+    render(<NavigationItemV2 href="/x" target="_blank" label="Off" disabled onClick={onClick} data-testid="off" />);
+    const item = screen.getByTestId('off');
+    expect(item.tagName).toBe('SPAN');
+    expect(item).toHaveAttribute('role', 'link');
+    expect(item).toHaveAttribute('aria-disabled', 'true');
+    for (const attribute of ['href', 'target', 'tabindex']) expect(item).not.toHaveAttribute(attribute);
+    expect(fireEvent.click(item)).toBe(true);
+    fireEvent.mouseDown(item, { button: 1 });
+    fireEvent(item, new MouseEvent('auxclick', { bubbles: true, button: 1 }));
+    fireEvent.contextMenu(item);
     expect(onClick).not.toHaveBeenCalled();
+    item.focus();
+    expect(item).not.toHaveFocus();
+  });
+
+  it('never renders a router component while disabled, whatever props it receives', () => {
+    let renders = 0;
+    const Link = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }>(({ to, ...props }, ref) => {
+      renders += 1;
+      return <a ref={ref} href={`#${to}`} {...props} />;
+    });
+    const onClick = vi.fn();
+    const { rerender } = render(
+      <NavigationItemV2 as={Link} componentProps={{ to: '/inbox', 'data-extra': 'kept' }} label="Inbox" onClick={onClick} />,
+    );
+    expect(renders).toBeGreaterThan(0);
+    renders = 0;
+    rerender(
+      <NavigationItemV2 as={Link} componentProps={{ to: '/inbox', 'data-extra': 'kept' }} label="Inbox" onClick={onClick} disabled />,
+    );
+    expect(renders).toBe(0);
+    expect(document.querySelector('a')).toBeNull();
+    const inert = screen.getByRole('link', { name: 'Inbox' });
+    expect(inert).toHaveAttribute('aria-disabled', 'true');
+    expect(inert).not.toHaveAttribute('href');
+    expect(inert).not.toHaveAttribute('to');
+    fireEvent.click(inert);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('keeps a disabled button native', () => {
+    render(<NavigationItemV2 as="button" label="Off" disabled />);
+    expect(screen.getByRole('button')).toBeDisabled();
   });
 
   it('composes with a router link component and forwards its props', () => {

@@ -194,3 +194,9 @@ export type {
 } from './componentsV2/navigation/NavigationItemV2';
 export { ListItemV2 } from './componentsV2/data-display/ListItemV2';
 export type { ListItemV2Density, ListItemV2Props } from './componentsV2/data-display/ListItemV2';
+
+// Form foundations (V2)
+export { TextareaV2 } from './componentsV2/forms/TextareaV2';
+export type { TextareaV2Props, TextareaV2Resize, TextareaV2Size } from './componentsV2/forms/TextareaV2';
+export { FormFieldV2 } from './componentsV2/forms/FormFieldV2';
+export type { FormFieldV2Control, FormFieldV2Props } from './componentsV2/forms/FormFieldV2';

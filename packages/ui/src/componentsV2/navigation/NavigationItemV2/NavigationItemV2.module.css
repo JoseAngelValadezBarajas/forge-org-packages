@@ -33,7 +33,8 @@
   flex-direction: column;
   justify-content: center;
   gap: var(--cf-v2-navigation-item-gap-vertical);
-  min-width: var(--cf-v2-navigation-item-min-width-vertical);
+  /* In a grid cell narrower than the minimum (five items at 320 px) the item shrinks to its cell. */
+  min-width: min(var(--cf-v2-navigation-item-min-width-vertical), 100%);
   min-height: var(--cf-v2-navigation-item-min-height-vertical);
   padding-block: var(--cf-v2-navigation-item-padding-block-vertical);
   padding-inline: var(--cf-v2-navigation-item-padding-inline-vertical);
@@ -94,6 +95,11 @@
 .label {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.root[data-orientation='vertical'] .label {
+  /* Prefer a hyphenation point over a break in the middle of a word (needs a lang attribute). */
+  hyphens: auto;
 }
 
 .root[data-orientation='horizontal'] .label {

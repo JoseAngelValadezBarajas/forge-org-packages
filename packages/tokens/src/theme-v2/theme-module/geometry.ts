@@ -399,4 +399,17 @@ export const geometry = {
     disabledOpacity: '0.65',
     transitionDuration: '120ms',
   },
+  textarea: {
+    paddingBlock: '10px',
+    lineHeight: '1.45',
+  },
+  formField: {
+    gap: '6px',
+    labelFontSize: '13px',
+    labelFontWeight: '600',
+    messageFontSize: '12px',
+    messageGap: '4px',
+    requiredGap: '2px',
+    messageIconSize: '14px',
+  },
 } as const;
