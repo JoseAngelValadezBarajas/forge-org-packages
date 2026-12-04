@@ -71,7 +71,7 @@ function packArchives(directory) {
   for (const file of ['dist/theme-v2/tokens.css', 'dist/theme-v2/tokens.css.d.ts', 'dist/theme-v2/index.js']) {
     assert.ok(contents['@corefoundry-labs/forge-tokens'].files.includes(file), `tokens tarball is missing ${file}`);
   }
-  const components = [['actions', 'ButtonV2'], ...['TextInputV2', 'SelectV2', 'CheckboxV2', 'SwitchV2'].map((name) => ['forms', name]), ['surfaces', 'CardV2'], ['status', 'BadgeV2'], ['navigation', 'TabsV2'], ['feedback', 'AlertV2']];
+  const components = [['actions', 'ButtonV2'], ...['TextInputV2', 'SelectV2', 'CheckboxV2', 'SwitchV2', 'TextareaV2', 'FormFieldV2'].map((name) => ['forms', name]), ['surfaces', 'CardV2'], ['status', 'BadgeV2'], ['navigation', 'TabsV2'], ['navigation', 'NavigationItemV2'], ['data-display', 'ListItemV2'], ['feedback', 'AlertV2']];
   for (const [group, name] of components) {
     for (const extension of ['js', 'd.ts', 'module.css']) {
       const file = `dist/componentsV2/${group}/${name}/${name}.${extension}`;
@@ -129,7 +129,7 @@ async function writeConsumer(directory) {
     extends: './tsconfig.json',
     include: ['src/negative.tsx'],
   }, null, 2)}\n`);
-  await writeFile(join(directory, 'src', 'negative.tsx'), `import { AlertV2, AvatarGroupV2, AvatarV2, BadgeV2, ButtonV2, CardV2, CheckboxV2, DialogV2, DropdownMenuV2, PopoverV2, ProgressV2, SelectV2, SkeletonV2, SnackbarV2, SwitchV2, TabsV2, TextInputV2, TooltipV2 } from '@corefoundry-labs/forge-ui';
+  await writeFile(join(directory, 'src', 'negative.tsx'), `import { AlertV2, AvatarGroupV2, AvatarV2, BadgeV2, ButtonV2, CardV2, CheckboxV2, DialogV2, DropdownMenuV2, FormFieldV2, ListItemV2, TextareaV2, NavigationItemV2, PopoverV2, ProgressV2, SelectV2, SkeletonV2, SnackbarV2, SwitchV2, TabsV2, TextInputV2, TooltipV2 } from '@corefoundry-labs/forge-ui';
 export const missingName = <ButtonV2 iconStart={<svg />} />;
 export const unnamedCheckbox = <CheckboxV2 />;
 export const unnamedSwitch = <SwitchV2 />;
@@ -157,10 +157,21 @@ export const skeletonWithContent = <SkeletonV2>Loading</SkeletonV2>;
 export const avatarWithoutAlt = <AvatarV2 initials="CF" />;
 export const unlabeledStatus = <AvatarV2 alt="Ada" statusTone="success" />;
 export const unnamedAvatarGroup = <AvatarGroupV2><AvatarV2 alt="Ada" /></AvatarGroupV2>;
+export const unlabeledNavigationItem = <NavigationItemV2 href="#x" />;
+export const unknownOrientation = <NavigationItemV2 href="#x" label="X" orientation="diagonal" />;
+export const untitledListItem = <ListItemV2 />;
+export const unknownDensity = <ListItemV2 title="X" density="spacious" />;
+export const unknownCheckboxShape = <CheckboxV2 aria-label="X" shape="triangle" />;
+export const unnamedCircleCheckbox = <CheckboxV2 shape="circle" />;
+export const unlabeledFormField = <FormFieldV2><input /></FormFieldV2>;
+export const textFormFieldChild = <FormFieldV2 label="X">text</FormFieldV2>;
+export const numericTextareaSize = <TextareaV2 size={20} />;
+export const horizontalTextareaResize = <TextareaV2 resize="both" />;
+export const fixedTextareaColumns = <TextareaV2 cols={20} />;
 `);
   await writeFile(join(directory, 'src', 'main.tsx'), `import { useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AlertV2, AvatarGroupV2, AvatarV2, BadgeV2, Button, ButtonV2, CardV2, CheckboxV2, DialogV2, DropdownMenuV2, FeedbackStateV2, PopoverV2, ProgressV2, SelectV2, SkeletonV2, SnackbarStackV2, SnackbarV2, SwitchV2, TabsV2, TextInputV2, ThemeScope, TooltipV2, type AvatarV2Size, type ProgressV2Status, type SkeletonV2Shape, type SkeletonV2Size, type SnackbarStackV2Placement, type SnackbarV2Density, type SnackbarV2Tone, type DialogV2Props, type DialogV2Size, type DropdownMenuV2Density, type DropdownMenuV2Item, type DropdownMenuV2Props, type PopoverV2Props, type PopoverV2Width, type TooltipV2Placement, type TooltipV2Props, type AlertV2Props, type AlertV2Tone, type AlertV2Variant, type BadgeV2Props, type BadgeV2Tone, type BadgeV2Variant, type CardV2Props, type TabsV2Item, type TabsV2Props, type ButtonV2Props, type ButtonV2Size, type ButtonV2Variant, type CheckboxV2Props, type SelectV2Props, type SwitchV2Props, type TextInputV2Props } from '@corefoundry-labs/forge-ui';
+import { AlertV2, AvatarGroupV2, AvatarV2, BadgeV2, Button, ButtonV2, CardV2, CheckboxV2, DialogV2, DropdownMenuV2, FeedbackStateV2, FormFieldV2, ListItemV2, NavigationItemV2, TextareaV2, PopoverV2, ProgressV2, SelectV2, SkeletonV2, SnackbarStackV2, SnackbarV2, SwitchV2, TabsV2, TextInputV2, ThemeScope, TooltipV2, type AvatarV2Size, type ProgressV2Status, type SkeletonV2Shape, type SkeletonV2Size, type SnackbarStackV2Placement, type SnackbarV2Density, type SnackbarV2Tone, type DialogV2Props, type DialogV2Size, type DropdownMenuV2Density, type DropdownMenuV2Item, type DropdownMenuV2Props, type PopoverV2Props, type PopoverV2Width, type TooltipV2Placement, type TooltipV2Props, type AlertV2Props, type AlertV2Tone, type AlertV2Variant, type BadgeV2Props, type BadgeV2Tone, type BadgeV2Variant, type CardV2Props, type TabsV2Item, type TabsV2Props, type ButtonV2Props, type ButtonV2Size, type ButtonV2Variant, type CheckboxV2Props, type SelectV2Props, type SwitchV2Props, type TextInputV2Props } from '@corefoundry-labs/forge-ui';
 import { Search } from '@corefoundry-labs/forge-icons';
 import { createTheme, presets, type ThemeMode } from '@corefoundry-labs/forge-tokens/theme-v2';
 
@@ -368,6 +379,63 @@ function Regressions() {
   </>;
 }
 
+function Adaptive({ id }: { id: string }) {
+  const [selected, setSelected] = useState(false);
+  return <div data-testid={id + '-adaptive'} style={{ width: 320, maxWidth: '100%' }}>
+    <nav aria-label={id + ' sidebar'} style={{ width: 216 }}>
+      <NavigationItemV2 href="#one" label="Collection" icon={<Search />} trailing="12" data-testid={id + '-nav-default'} />
+      <NavigationItemV2 href="#two" label="Current" icon={<Search />} active data-testid={id + '-nav-active'} />
+      <NavigationItemV2 href="#three" label="Unavailable" icon={<Search />} disabled data-testid={id + '-nav-disabled'} />
+      <NavigationItemV2 href="#four" label="An extraordinarily long destination label that has to wrap" icon={<Search />} data-testid={id + '-nav-long'} />
+    </nav>
+    <nav aria-label={id + ' bottom'} style={{ display: 'flex' }}>
+      <NavigationItemV2 orientation="vertical" href="#one" label="Home" icon={<Search />} data-testid={id + '-nav-bottom'} />
+      <NavigationItemV2 orientation="vertical" href="#two" label="Active" icon={<Search />} active data-testid={id + '-nav-bottom-active'} />
+    </nav>
+    <ul style={{ margin: 0, padding: 0 }}>
+      <ListItemV2 as="li" title="Static record" data-testid={id + '-list-compact'} />
+      <ListItemV2 as="li" density="comfortable" title="Static record" secondary="Supporting information" data-testid={id + '-list-comfortable'} />
+      <ListItemV2 as="li" density="comfortable" title="Navigable record" secondary="Supporting information" href="#record" data-testid={id + '-list-link'} />
+      <ListItemV2 as="li" title="Disabled record" disabled onPress={() => undefined} data-testid={id + '-list-disabled'} />
+      <ListItemV2
+        as="li"
+        density="comfortable"
+        title="Record with independent controls and an extraordinarily long title that has to wrap"
+        secondary="Supporting information that is also long enough to need several lines on a narrow screen"
+        onPress={() => undefined}
+        start={<CheckboxV2 shape="circle" aria-label={id + ' select record'} checked={selected} onChange={(event) => setSelected(event.target.checked)} data-testid={id + '-list-check'} />}
+        end={<DropdownMenuV2 trigger={<ButtonV2 size="sm" variant="ghost" aria-label={id + ' record actions'} iconStart={<Search />} data-testid={id + '-list-actions'} />} items={[{ id: 'edit', label: 'Edit' }]} />}
+        data-testid={id + '-list-composed'}
+      />
+    </ul>
+    <CheckboxV2 shape="circle" defaultChecked data-testid={id + '-circle'}>Circle checked</CheckboxV2>
+    <CheckboxV2 shape="circle" indeterminate data-testid={id + '-circle-mixed'}>Circle mixed</CheckboxV2>
+    <CheckboxV2 shape="circle" disabled data-testid={id + '-circle-disabled'}>Circle disabled</CheckboxV2>
+    <CheckboxV2 data-testid={id + '-square'}>Square default</CheckboxV2>
+  </div>;
+}
+
+function Foundations({ id }: { id: string }) {
+  const [notes, setNotes] = useState('');
+  return <div data-testid={id + '-foundations'} style={{ width: 320, maxWidth: '100%' }}>
+    <FormFieldV2 label="Project name" required hint="Shown in your workspace." error="Enter a name." data-testid={id + '-ff'}>
+      {(control) => <TextInputV2 {...control} data-testid={id + '-ff-input'} />}
+    </FormFieldV2>
+    <FormFieldV2 label="Plain" data-testid={id + '-ff-plain'}>
+      <TextareaV2 data-testid={id + '-ff-plain-area'} />
+    </FormFieldV2>
+    <FormFieldV2 label="Environment" hint="Where it runs" data-testid={id + '-ff-select'}>
+      {(control) => <SelectV2 {...control} data-testid={id + '-ff-select-control'}>{options}</SelectV2>}
+    </FormFieldV2>
+    {sizes.map((size) => <TextareaV2 key={size} size={size} aria-label={'Area ' + size} data-testid={id + '-area-' + size} />)}
+    <TextareaV2 aria-label="Controlled" value={notes} onChange={(event) => setNotes(event.target.value)} data-testid={id + '-area-controlled'} />
+    <TextareaV2 aria-label="Invalid area" aria-invalid defaultValue="Invalid" data-testid={id + '-area-invalid'} />
+    <TextareaV2 aria-label="Read only area" readOnly defaultValue="Read only" data-testid={id + '-area-readonly'} />
+    <TextareaV2 aria-label="Disabled area" disabled defaultValue="Disabled" data-testid={id + '-area-disabled'} />
+    <TextareaV2 aria-label="Locked area" resize="none" data-testid={id + '-area-none'} />
+  </div>;
+}
+
 function Scope({ id }: { id: string }) {
   return <>
     {variants.map((variant) => <Counter key={variant} id={id + '-' + variant} variant={variant}>{variant + ' action'}</Counter>)}
@@ -381,6 +449,8 @@ function Scope({ id }: { id: string }) {
     <Display id={id} />
     <Overlays id={id} />
     <Status id={id} />
+    <Adaptive id={id} />
+    <Foundations id={id} />
   </>;
 }
 
@@ -542,7 +612,7 @@ async function certifyScope(page, id, roles, report) {
   report.minimumFocus = Math.min(report.minimumFocus, ring);
   assert.ok(ring >= 3, `${id} focus ring ${ring.toFixed(2)}`);
 
-  const order = await page.getByTestId(id).evaluate((element) => [...element.querySelectorAll('button[data-size]:not([data-testid$="-overlays"] *)')].filter((node) => node.tabIndex >= 0 && !node.disabled).length);
+  const order = await page.getByTestId(id).evaluate((element) => [...element.querySelectorAll('button[data-size]:not([data-testid$="-overlays"] *):not([data-testid$="-adaptive"] *)')].filter((node) => node.tabIndex >= 0 && !node.disabled).length);
   assert.equal(order, 8, `${id} focusable buttons`);
 
   for (const [state, role] of [['loading-state', 'status'], ['empty-state', 'region'], ['error-state', 'alert'], ['readonly-state', 'region']]) {
@@ -1549,6 +1619,201 @@ async function certifyStatus(page, id, roles, geometry, report) {
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 
+async function certifyAdaptive(page, id, roles, geometry, report) {
+  const part = (name) => page.getByTestId(`${id}-${name}`);
+  const style = (locator, property) => locator.evaluate((element, key) => getComputedStyle(element)[key], property);
+  const nav = geometry.navigationItem;
+  const list = geometry.listItem;
+  const ratio = (key, minimum, foreground, background, label) => {
+    const value = contrast(foreground, background);
+    report[key] = Math.min(report[key], value);
+    assert.ok(value >= minimum, `${id} ${label} ${value.toFixed(2)}`);
+    report.checks += 1;
+  };
+  const noOverflow = (locator, label) => locator.evaluate((element) => element.scrollWidth <= element.clientWidth + 1).then((ok) => assert.equal(ok, true, `${id} ${label} overflows`));
+  const surface = rgb(roles.surface);
+
+  // NavigationItemV2: sidebar layout, states and roles.
+  const def = part('nav-default');
+  assert.equal(await style(def, 'minHeight'), nav.heightHorizontal, `${id} nav height`);
+  assert.equal(await style(def, 'borderTopLeftRadius'), nav.radius, `${id} nav radius`);
+  assert.equal(await style(def, 'paddingLeft'), nav.paddingInline, `${id} nav padding`);
+  assert.equal(await style(def, 'columnGap'), nav.gap, `${id} nav gap`);
+  assert.equal(await style(def, 'fontSize'), nav.labelFontSize, `${id} nav label size`);
+  assert.equal(await style(def, 'color'), rgb(roles.onSurface), `${id} nav color`);
+  assert.equal(await def.locator('svg').evaluate((element) => getComputedStyle(element.parentElement).width), nav.iconSize, `${id} nav icon`);
+  assert.equal(await def.getAttribute('aria-current'), null, `${id} nav default current`);
+  ratio('minimumText', 4.5, rgb(roles.onSurface), surface, 'nav default text');
+  await def.hover();
+  assert.equal(await style(def, 'backgroundColor'), rgb(roles.surfaceContainerHover), `${id} nav hover`);
+  ratio('minimumText', 4.5, rgb(roles.onSurface), rgb(roles.surfaceContainerHover), 'nav hover text');
+  await page.mouse.down();
+  assert.equal(await style(def, 'backgroundColor'), rgb(roles.surfaceContainerPressed), `${id} nav pressed`);
+  await page.mouse.up();
+  await page.mouse.move(0, 0);
+
+  const active = part('nav-active');
+  assert.equal(await active.getAttribute('aria-current'), 'page', `${id} nav active current`);
+  assert.equal(await style(active, 'backgroundColor'), rgb(roles.primaryContainer), `${id} nav active fill`);
+  assert.equal(await style(active, 'color'), rgb(roles.onPrimaryContainer), `${id} nav active text`);
+  ratio('minimumText', 4.5, rgb(roles.onPrimaryContainer), rgb(roles.primaryContainer), 'nav active text');
+
+  const disabled = part('nav-disabled');
+  assert.equal(await disabled.getAttribute('aria-disabled'), 'true', `${id} nav disabled`);
+  assert.equal(await disabled.getAttribute('href'), null, `${id} nav disabled link`);
+  assert.equal(await style(disabled, 'opacity'), nav.disabledOpacity, `${id} nav disabled opacity`);
+  assert.equal(await style(disabled, 'cursor'), 'not-allowed', `${id} nav disabled cursor`);
+
+  // Playwright's WebKit never puts links in the Tab order (Safari default, Alt does not change it), so link
+  // keyboard order and the focus ring reached by keyboard are certified in Chromium and Firefox only.
+  if (engineName === 'webkit') report.skipped = [...new Set([...(report.skipped ?? []), 'NavigationItemV2 link Tab order and keyboard focus ring (WebKit does not tab to links)'])];
+  else {
+    await def.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    assert.equal(await def.evaluate((element) => document.activeElement === element), true, `${id} nav tab order`);
+    assert.equal(await style(def, 'outlineStyle'), 'solid', `${id} nav focus style`);
+    assert.equal(await style(def, 'outlineWidth'), nav.focusWidth, `${id} nav focus width`);
+    assert.equal(await style(def, 'outlineColor'), rgb(roles.focusRing), `${id} nav focus color`);
+    await page.keyboard.press('Tab');
+    assert.equal(await active.evaluate((element) => document.activeElement === element), true, `${id} nav focus order`);
+    await page.keyboard.press('Tab');
+    assert.equal(await part('nav-long').evaluate((element) => document.activeElement === element), true, `${id} disabled link is skipped by Tab`);
+  }
+  ratio('minimumFocus', 3, rgb(roles.focusRing), surface, 'nav focus ring');
+  await noOverflow(part('nav-long'), 'long nav label');
+
+  // NavigationItemV2: bottom layout.
+  const bottom = part('nav-bottom');
+  assert.equal(await style(bottom, 'flexDirection'), 'column', `${id} bottom direction`);
+  assert.equal(await style(bottom, 'minHeight'), nav.minHeightVertical, `${id} bottom height`);
+  assert.equal(await style(bottom, 'minWidth'), `min(${nav.minWidthVertical}, 100%)`, `${id} bottom width`);
+  assert.equal(await style(bottom, 'fontSize'), nav.labelFontSizeVertical, `${id} bottom label`);
+  assert.equal(await part('nav-bottom-active').getAttribute('aria-current'), 'page', `${id} bottom current`);
+  const target = await bottom.boundingBox();
+  assert.ok(target.height >= 44 && target.width >= 44, `${id} bottom touch target`);
+  report.checks += 1;
+
+  // ListItemV2: density, composition and independence.
+  assert.equal(await style(part('list-compact'), 'minHeight'), list.minHeightCompact, `${id} list compact`);
+  assert.equal(await style(part('list-comfortable'), 'minHeight'), list.minHeightComfortable, `${id} list comfortable`);
+  assert.equal(await style(part('list-compact'), 'paddingLeft'), list.paddingInline, `${id} list padding`);
+  assert.equal(await style(part('list-compact'), 'borderTopLeftRadius'), list.radius, `${id} list radius`);
+  assert.equal(await part('list-compact').locator('a, button, input').count(), 0, `${id} static row has no controls`);
+  const link = part('list-link');
+  await link.hover();
+  assert.equal(await style(link, 'backgroundColor'), rgb(roles.surfaceContainerHover), `${id} list hover`);
+  await page.mouse.move(0, 0);
+  const secondary = part('list-comfortable').getByText('Supporting information', { exact: true });
+  assert.equal(await style(secondary, 'fontSize'), list.secondaryFontSize, `${id} list secondary size`);
+  ratio('minimumText', 4.5, rgb(roles.onSurfaceVariant), surface, 'list secondary text');
+  assert.equal(await part('list-disabled').getByRole('button').isDisabled(), true, `${id} list disabled`);
+
+  const composed = part('list-composed');
+  assert.equal(await composed.locator('button button, button input, a button, a input').count(), 0, `${id} nested interactive controls`);
+  const circle = part('list-check');
+  await circle.check();
+  assert.equal(await circle.isChecked(), true, `${id} independent selection`);
+  assert.equal(await composed.getAttribute('data-navigable'), '', `${id} composed row stays navigable`);
+  await noOverflow(composed, 'composed row');
+  assert.equal(await composed.evaluate((element) => element.getBoundingClientRect().width <= element.parentElement.getBoundingClientRect().width + 1), true, `${id} composed row width`);
+  await part('list-actions').click();
+  assert.equal(await page.getByRole('menuitem', { name: 'Edit' }).count(), 1, `${id} contextual actions`);
+  await page.keyboard.press('Escape');
+
+  // CheckboxV2 circle.
+  for (const name of ['circle', 'circle-mixed', 'circle-disabled']) {
+    assert.equal(await style(part(name).locator('xpath=following-sibling::span[1]'), 'borderTopLeftRadius'), '50%', `${id} ${name} radius`);
+  }
+  assert.equal(await part('square').locator('xpath=following-sibling::span[1]').evaluate((element) => getComputedStyle(element).borderTopLeftRadius), geometry.checkbox.radius, `${id} square default`);
+  assert.equal(await part('circle').getAttribute('type'), 'checkbox', `${id} circle semantics`);
+  assert.equal(await part('circle-mixed').evaluate((element) => element.indeterminate), true, `${id} circle mixed`);
+  ratio('minimumBoundary', 3, rgb(roles.onActionPrimary), rgb(roles.actionPrimary), 'circle mark');
+  report.adaptive = (report.adaptive ?? 0) + 1;
+}
+
+async function certifyFoundations(page, id, roles, geometry, report) {
+  const part = (name) => page.getByTestId(`${id}-${name}`);
+  const style = (locator, property) => locator.evaluate((element, key) => getComputedStyle(element)[key], property);
+  const field = geometry.field;
+  const surfaceContainer = rgb(roles.surfaceContainer);
+  const ratio = (key, minimum, foreground, background, label) => {
+    const value = contrast(foreground, background);
+    report[key] = Math.min(report[key], value);
+    assert.ok(value >= minimum, `${id} ${label} ${value.toFixed(2)}`);
+    report.checks += 1;
+  };
+
+  // FormFieldV2: association, description, state.
+  const input = part('ff-input');
+  const label = part('ff').locator('label');
+  assert.equal(await label.getAttribute('for'), await input.getAttribute('id'), `${id} label association`);
+  assert.equal(await input.getAttribute('aria-required'), 'true', `${id} required`);
+  assert.equal(await input.getAttribute('aria-invalid'), 'true', `${id} invalid`);
+  const describedBy = (await input.getAttribute('aria-describedby')).split(' ');
+  assert.equal(describedBy.length, 2, `${id} describedby`);
+  assert.equal(await page.evaluate((ids) => ids.map((value) => document.getElementById(value)?.textContent).join('|'), describedBy), 'Shown in your workspace.|Enter a name.', `${id} description text`);
+  assert.equal(await style(part('ff'), 'rowGap'), geometry.formField.gap, `${id} field gap`);
+  assert.equal(await style(label, 'fontSize'), geometry.formField.labelFontSize, `${id} label size`);
+  assert.equal(await style(label, 'fontWeight'), geometry.formField.labelFontWeight, `${id} label weight`);
+  assert.equal(await style(label, 'color'), rgb(roles.onSurface), `${id} label color`);
+  ratio('minimumText', 4.5, rgb(roles.onSurface), rgb(roles.surface), 'label text');
+  const hint = page.getByTestId(`${id}-ff`).getByText('Shown in your workspace.');
+  assert.equal(await style(hint, 'color'), rgb(roles.onSurfaceVariant), `${id} hint color`);
+  assert.equal(await style(hint, 'fontSize'), geometry.formField.messageFontSize, `${id} hint size`);
+  ratio('minimumText', 4.5, rgb(roles.onSurfaceVariant), rgb(roles.surface), 'hint text');
+  const message = page.getByTestId(`${id}-ff`).getByText('Enter a name.');
+  assert.equal(await style(message, 'color'), rgb(roles.onSurface), `${id} error text keeps full contrast`);
+  assert.equal(await style(page.getByTestId(`${id}-ff`).locator('svg'), 'color'), rgb(roles.error), `${id} error icon`);
+  ratio('minimumBoundary', 3, rgb(roles.error), rgb(roles.surface), 'error icon');
+  assert.equal(await style(input, 'outlineColor'), rgb(roles.error), `${id} invalid outline`);
+  assert.equal(await part('ff-plain').locator('[aria-live]').evaluate((element) => element.childElementCount + getComputedStyle(element).display), '0none', `${id} empty live region is hidden`);
+  assert.equal(await part('ff-plain-area').getAttribute('aria-invalid'), null, `${id} valid by default`);
+  assert.equal(await part('ff-select-control').getAttribute('aria-describedby') !== null, true, `${id} select described`);
+  await label.click();
+  assert.equal(await input.evaluate((element) => document.activeElement === element), true, `${id} label focuses its control`);
+
+  // TextareaV2: geometry, roles, states.
+  for (const [size, minHeight, fontSize] of [['sm', field.heightSm, field.fontSizeSm], ['md', field.heightMd, field.fontSizeMd], ['lg', field.heightLg, field.fontSizeLg]]) {
+    const area = part(`area-${size}`);
+    assert.equal(await area.evaluate((element) => element.tagName), 'TEXTAREA', `${id} native textarea`);
+    assert.equal(await style(area, 'minHeight'), minHeight, `${id} area ${size} height`);
+    assert.equal(await style(area, 'fontSize'), fontSize, `${id} area ${size} font`);
+    assert.equal(await style(area, 'borderTopLeftRadius'), field.radius, `${id} area ${size} radius`);
+    assert.equal(await style(area, 'paddingLeft'), field.padding, `${id} area ${size} padding`);
+    assert.equal(await style(area, 'paddingTop'), geometry.textarea.paddingBlock, `${id} area ${size} block padding`);
+    assert.equal(await style(area, 'backgroundColor'), surfaceContainer, `${id} area ${size} fill`);
+    assert.equal(await style(area, 'color'), rgb(roles.onSurface), `${id} area ${size} text`);
+  }
+  ratio('minimumText', 4.5, rgb(roles.onSurface), surfaceContainer, 'textarea text');
+  ratio('minimumBoundary', 3, rgb(roles.outline), surfaceContainer, 'textarea border');
+  const base = part('area-md');
+  assert.equal(await style(base, 'resize'), 'vertical', `${id} resize`);
+  assert.equal(await style(part('area-none'), 'resize'), 'none', `${id} locked resize`);
+  assert.equal(await style(part('area-disabled'), 'backgroundColor'), rgb(roles.disabled), `${id} disabled fill`);
+  assert.equal(await style(part('area-disabled'), 'cursor'), 'not-allowed', `${id} disabled cursor`);
+  assert.equal(await style(part('area-invalid'), 'outlineColor'), rgb(roles.error), `${id} area invalid`);
+  assert.equal(await style(part('area-readonly'), 'opacity'), field.readonlyOpacity, `${id} read only`);
+  await base.hover();
+  assert.equal(await style(base, 'backgroundColor'), rgb(roles.surfaceContainerHover), `${id} area hover`);
+  await page.mouse.move(0, 0);
+  await base.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  assert.equal(await base.evaluate((element) => document.activeElement === element), true, `${id} area tab order`);
+  assert.equal(await style(base, 'outlineColor'), rgb(roles.focusRing), `${id} area focus`);
+  assert.equal(await style(base, 'outlineWidth'), field.stateBorderWidth, `${id} area focus width`);
+  ratio('minimumFocus', 3, rgb(roles.focusRing), surfaceContainer, 'textarea focus ring');
+  await part('area-controlled').fill('one\ntwo');
+  assert.equal(await part('area-controlled').inputValue(), 'one\ntwo', `${id} multiline controlled`);
+  const readonly = part('area-readonly');
+  await readonly.focus();
+  assert.equal(await readonly.evaluate((element) => document.activeElement === element), true, `${id} read only is focusable`);
+  assert.equal(await part('area-disabled').isDisabled(), true, `${id} disabled`);
+  assert.equal(await part('ff').evaluate((element) => element.scrollWidth <= element.clientWidth + 1), true, `${id} field overflow`);
+  report.foundations = (report.foundations ?? 0) + 1;
+}
+
 async function certifyRegressions(page, report) {
   const active = (id) => page.getByTestId(id).evaluate((element) => document.activeElement === element);
 
@@ -1693,6 +1958,8 @@ async function certifyBrowser(url, directory, evidence) {
     await certifyDisplay(page, 'default', engine.createTheme({ ...engine.presets.forge, mode: 'light' }).roles, engine.geometry, report);
     await certifyOverlays(page, 'default', engine.createTheme({ ...engine.presets.forge, mode: 'light' }).roles, engine.geometry, report);
     await certifyStatus(page, 'default', engine.createTheme({ ...engine.presets.forge, mode: 'light' }).roles, engine.geometry, report);
+    await certifyAdaptive(page, 'default', engine.createTheme({ ...engine.presets.forge, mode: 'light' }).roles, engine.geometry, report);
+    await certifyFoundations(page, 'default', engine.createTheme({ ...engine.presets.forge, mode: 'light' }).roles, engine.geometry, report);
     const darkSurface = rgb(engine.createTheme({ ...engine.presets.forge, mode: 'dark' }).roles.surface);
     assert.equal(await style('default', 'backgroundColor'), rgb(engine.createTheme({ ...engine.presets.forge, mode: 'light' }).roles.surface), 'V2 follows data-theme on a V1 page');
     assert.equal(await style('explicit-mode', 'backgroundColor'), darkSurface, 'data-cf-theme-mode wins over data-theme');
@@ -1708,6 +1975,8 @@ async function certifyBrowser(url, directory, evidence) {
         await certifyDisplay(page, `${preset}-${mode}`, roles, engine.geometry, report);
         await certifyOverlays(page, `${preset}-${mode}`, roles, engine.geometry, report);
         await certifyStatus(page, `${preset}-${mode}`, roles, engine.geometry, report);
+        await certifyAdaptive(page, `${preset}-${mode}`, roles, engine.geometry, report);
+        await certifyFoundations(page, `${preset}-${mode}`, roles, engine.geometry, report);
         report.scopes += 1;
       }
     }
@@ -1746,7 +2015,11 @@ async function certifyBrowser(url, directory, evidence) {
       const result = await window.axe.run({ exclude: [['[data-shape="circular"] > span']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });
       return {
         passes: result.passes.map((rule) => rule.id),
-        incomplete: result.incomplete.map((rule) => ({
+        // axe 4.10.3 cannot resolve color-contrast for any <textarea> in Chromium (even a bare one: the user agent
+        // shadow tree is reported as obscuring it). Those nodes are measured by certifyFoundations instead.
+        incomplete: result.incomplete.map((rule) => (rule.id === 'color-contrast'
+          ? { ...rule, nodes: rule.nodes.filter((node) => !(node.html.startsWith('<textarea') && node.any[0]?.data?.messageKey === 'elmPartiallyObscured')) }
+          : rule)).filter((rule) => rule.nodes.length > 0).map((rule) => ({
           id: rule.id,
           nodes: rule.nodes.length,
           reasons: Object.entries(Object.groupBy(rule.nodes, (node) => node.any[0]?.data?.messageKey ?? 'unknown')).map(([reason, nodes]) => `${reason}: ${nodes.length} (${nodes[0].target.join(' ')} "${nodes[0].html.slice(0, 80)}")`),
@@ -1757,7 +2030,7 @@ async function certifyBrowser(url, directory, evidence) {
     report.axeViolations = axe.violations.length;
     report.axeRulesPassed = axe.passes.length;
     report.axeIncomplete = axe.incomplete;
-    report.axeExcluded = ['ProgressV2 ring value: text over an SVG, contrast measured by this certification'];
+    report.axeExcluded = ['ProgressV2 ring value: text over an SVG, contrast measured by this certification', 'TextareaV2 color-contrast: axe 4.10.3 reports every textarea as obscured by its user agent shadow tree; contrast measured by this certification'];
     assert.deepEqual(axe.violations, [], 'axe found WCAG violations');
     assert.deepEqual(axe.incomplete, [], 'axe could not resolve every rule');
     assert.ok(axe.passes.includes('color-contrast'), 'axe must evaluate color contrast');
@@ -1843,7 +2116,7 @@ export async function runV2ConsumerCertification({ evidence = false } = {}) {
       version,
       installedFrom: 'npm pack tarballs, no workspace links',
       production: `vite build + vite preview in ${engineName}`,
-      typeChecks: ['strict consumer compiled', 'icon-only ButtonV2 without aria-label rejected', 'unnamed CheckboxV2 and SwitchV2 rejected', 'numeric TextInputV2 size rejected', 'SelectV2 multiple rejected', 'static CardV2 with onClick, disabled, href or as button rejected', 'empty AlertV2 rejected', 'unnamed TabsV2 rejected', 'unknown BadgeV2 tone rejected', 'untitled DialogV2 rejected', 'DialogV2 without Escape or footer rejected', 'interactive TooltipV2 content rejected', 'unnamed or unanchored PopoverV2 rejected', 'unlabeled DropdownMenuV2 item and missing trigger rejected', 'unnamed, valueless or contradictory ProgressV2 rejected', 'untitled SnackbarV2 rejected', 'SkeletonV2 with content rejected', 'AvatarV2 without alt or status label rejected', 'unnamed AvatarGroupV2 rejected'],
+      typeChecks: ['strict consumer compiled', 'icon-only ButtonV2 without aria-label rejected', 'unnamed CheckboxV2 and SwitchV2 rejected', 'numeric TextInputV2 size rejected', 'SelectV2 multiple rejected', 'static CardV2 with onClick, disabled, href or as button rejected', 'empty AlertV2 rejected', 'unnamed TabsV2 rejected', 'unknown BadgeV2 tone rejected', 'untitled DialogV2 rejected', 'DialogV2 without Escape or footer rejected', 'interactive TooltipV2 content rejected', 'unnamed or unanchored PopoverV2 rejected', 'unlabeled DropdownMenuV2 item and missing trigger rejected', 'unnamed, valueless or contradictory ProgressV2 rejected', 'untitled SnackbarV2 rejected', 'SkeletonV2 with content rejected', 'AvatarV2 without alt or status label rejected', 'unnamed AvatarGroupV2 rejected', 'NavigationItemV2 without label or with an unknown orientation rejected', 'ListItemV2 without title or with an unknown density rejected', 'CheckboxV2 with an unknown shape or an unnamed circle rejected', 'FormFieldV2 without a label or with a text child rejected', 'TextareaV2 with a numeric size, horizontal resize or cols rejected'],
       ...report,
       minimumText: Number(report.minimumText.toFixed(2)),
       minimumBoundary: Number(report.minimumBoundary.toFixed(2)),

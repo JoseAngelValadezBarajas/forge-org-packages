@@ -107,4 +107,27 @@ describe('CheckboxV2', () => {
     expect(checkbox).toBeInvalid();
     expect(checkbox).toHaveAccessibleDescription('Accept the terms.');
   });
+
+  it('keeps checkbox semantics and the square shape by default', () => {
+    const { container } = render(<CheckboxV2 aria-label="Done" />);
+    expect(container.firstElementChild).not.toHaveAttribute('data-shape');
+    expect(screen.getByRole('checkbox')).toHaveAttribute('type', 'checkbox');
+  });
+
+  it('presents a circle without changing behavior', () => {
+    const onChange = vi.fn();
+    const { container } = render(<CheckboxV2 shape="circle" aria-label="Done" onChange={onChange} />);
+    expect(container.firstElementChild).toHaveAttribute('data-shape', 'circle');
+    const checkbox = screen.getByRole('checkbox', { name: 'Done' });
+    fireEvent.click(checkbox);
+    expect(checkbox).toBeChecked();
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps indeterminate and disabled on the circle', () => {
+    render(<CheckboxV2 shape="circle" indeterminate disabled aria-label="Some" />);
+    const checkbox = screen.getByRole('checkbox') as HTMLInputElement;
+    expect(checkbox.indeterminate).toBe(true);
+    expect(checkbox).toBeDisabled();
+  });
 });

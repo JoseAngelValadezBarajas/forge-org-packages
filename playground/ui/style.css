@@ -609,3 +609,15 @@ body {
   gap: 16px;
   align-items: center;
 }
+
+/* Adaptive UI demos (NavigationItemV2, ListItemV2) */
+.adaptive-sidebar { display: flex; flex-direction: column; gap: 4px; width: 216px; max-width: 100%; }
+.adaptive-bottom { display: grid; grid-template-columns: repeat(var(--adaptive-count, 4), minmax(0, 1fr)); width: 100%; }
+.adaptive-bottom-frame { display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; width: 100%; padding: 8px; border: 1px solid var(--cf-v2-outline-variant); border-radius: 12px; background: var(--cf-v2-surface); }
+.adaptive-phone { box-sizing: border-box; width: 375px; max-width: 100%; padding: 8px; border: 1px solid var(--cf-v2-outline-variant); border-radius: 12px; background: var(--cf-v2-surface); }
+.adaptive-phone-narrow { width: 320px; }
+.adaptive-list { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 480px; margin: 0; padding: 0; list-style: none; }
+.adaptive-matrix-cell { display: flex; flex-direction: column; gap: 8px; min-width: 200px; padding: 8px; background: var(--cf-v2-surface); color: var(--cf-v2-on-surface); }
+
+/* Form foundations demos (FormFieldV2, TextareaV2) */
+.adaptive-form { display: flex; flex-direction: column; gap: 16px; width: 360px; max-width: 100%; }

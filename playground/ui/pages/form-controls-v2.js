@@ -1,3 +1,4 @@
+import { CircleCheckboxSection } from './adaptive-v2.js';
 import React, { useState } from 'react';
 import { CheckboxV2, SelectV2, SwitchV2, TextInputV2 } from '@corefoundry-labs/forge-ui';
 import { PresetMatrix, Section } from './button-v2.js';
@@ -115,6 +116,7 @@ export function CheckboxV2Host() {
         h(CheckboxV2, { disabled: true, 'data-testid': 'checkbox-disabled-off' }, 'Disabled'),
       ),
     ),
+    h(CircleCheckboxSection),
     h(Section, { title: 'Mixed state', note: 'Indeterminate is a DOM property that the parent derives from its own state.' }, h(SelectAll)),
     h(PresetMatrix, { className: 'control-matrix-row', cell: (scope) => [
       h(CheckboxV2, { key: 'off', 'aria-label': `Unchecked ${scope}` }),

@@ -8,6 +8,50 @@ here. The three packages share one version. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - Adaptive UI and form foundations (not yet published)
+
+Every change is additive. Existing exports, props, roles, and appearance stay as
+published in 1.2.0.
+
+### Verification scope
+
+Browser-certified: the packed tarballs, installed in an isolated consumer, pass the V2
+certification in Chromium, Firefox, and WebKit (Playwright), including axe, contrast, focus,
+and four presets in light, dark, and high contrast. Not covered: Windows WebView2 and Android
+WebView were not run, so touch behavior, the on-screen keyboard, safe areas, and system font
+scaling are unverified on devices. They are checked during the Forge integration, not here.
+Playwright's WebKit does not tab to links, so `NavigationItemV2` link keyboard order is
+certified in Chromium and Firefox only.
+
+### Added
+
+- `forge-ui`: `NavigationItemV2`, a navigation link or button for a sidebar
+  (`orientation="horizontal"`) or a bottom bar (`orientation="vertical"`). It sets
+  `aria-current` when `active`, never uses tab semantics, renders a router link
+  through `as` and `componentProps`, and is not followable or focusable when
+  disabled.
+- `forge-ui`: `ListItemV2`, a composable row with `title`, `secondary`, `start` and
+  `end` slots, `compact` and `comfortable` density, and a static or navigable main
+  control. `start` and `end` sit outside that control, so checkboxes and menus never
+  nest inside a link.
+- `forge-ui`: `CheckboxV2` accepts `shape="square" | "circle"`. Square stays the
+  default and keeps its appearance; circle changes presentation only.
+- `forge-ui`: `TextareaV2`, a native multiline field with `sm | md | lg` sizes, vertical or no
+  resizing, and the same states and roles as `TextInputV2`.
+- `forge-ui`: `FormFieldV2`, a visible label, required indicator, hint and error wired to one
+  control through a stable `id` and `aria-describedby`, with `aria-invalid` and `aria-required`. It
+  takes a render function or a single element, owns no validation and needs no form library.
+- `forge-tokens`: V2 geometry for `navigationItem`, `listItem`, `textarea` and `formField`.
+
+### Changed
+
+- `NavigationItemV2` and `ListItemV2`: a disabled link is no longer rendered as a link. It becomes an
+  inert `span` with `role="link"` and `aria-disabled="true"`, so no router component can navigate from
+  it. `NavigationItemV2` vertical items use `min-width: min(72px, 100%)` so five fit in a 320 px grid.
+  These components are unreleased, so nothing published changes.
+
+See `docs/design-system/adaptive-ui-v2.md` and `docs/design-system/form-foundations-v2.md`.
+
 ## [1.2.0] - 2026-11-07
 
 Every change is additive. Existing exports, props, roles, and appearance stay as

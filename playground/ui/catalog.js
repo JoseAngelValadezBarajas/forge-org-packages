@@ -8,7 +8,9 @@ const groups = {
   Forms: [
     ['TextInputV2', 'A native text primitive driven by Theme Engine roles.', '<TextInputV2 aria-label="Project name" size="md" value={name} onChange={e => setName(e.target.value)} />', 'const [name, setName] = useState("Atlas");'],
     ['SelectV2', 'A native select trigger driven by Theme Engine roles.', '<SelectV2 aria-label="Environment" value={env} onChange={e => setEnv(e.target.value)}><option value="">Choose an option</option><option>Production</option></SelectV2>', 'const [env, setEnv] = useState("");'],
-    ['CheckboxV2', 'A native checkbox with a 44 px target and mixed state.', '<CheckboxV2 checked={checked} onChange={e => setChecked(e.target.checked)}>Email updates</CheckboxV2>', 'const [checked, setChecked] = useState(true);'],
+    ['FormFieldV2', 'A label, hint and error wired to one control with stable ids.', '<FormFieldV2 label="Project name" required hint="Shown in your workspace.">{(control) => <TextInputV2 {...control} />}</FormFieldV2>', '', ['TextInputV2']],
+    ['TextareaV2', 'A native multiline field driven by Theme Engine roles.', '<TextareaV2 aria-label="Notes" size="md" rows={4} value={notes} onChange={e => setNotes(e.target.value)} />', 'const [notes, setNotes] = useState("");'],
+    ['CheckboxV2', 'A native checkbox with a 44 px target, mixed state and a square or circle shape.', '<CheckboxV2 checked={checked} onChange={e => setChecked(e.target.checked)}>Email updates</CheckboxV2>', 'const [checked, setChecked] = useState(true);'],
     ['SwitchV2', 'A native switch with a 44 px target.', '<SwitchV2 checked={enabled} onChange={e => setEnabled(e.target.checked)}>Notifications</SwitchV2>', 'const [enabled, setEnabled] = useState(true);'],
     ['TextInput','Single-line text. Also exported as Input.', '<TextInput aria-label="Project name" value={name} onChange={e => setName(e.target.value)} />', 'const [name, setName] = useState("Atlas");'],
     ['Textarea', 'Room for context and longer descriptions.', '<Textarea aria-label="Description" value={text} onChange={e => setText(e.target.value)} />', 'const [text, setText] = useState("A new workspace.");'],
@@ -24,6 +26,7 @@ const groups = {
   ],
   Navigation: [
     ['TabsV2', 'An accessible tablist with panels, driven by Theme Engine roles.', '<TabsV2 aria-label="Project views" value={view} onValueChange={setView} items={[{id:"overview",label:"Overview",content:"Project overview"},{id:"activity",label:"Activity",content:"No recent activity"}]} />', 'const [view, setView] = useState("overview");'],
+    ['NavigationItemV2', 'A sidebar or bottom navigation link with aria-current, driven by Theme Engine roles.', '<NavigationItemV2 href="#inbox" label="Inbox" active trailing="3" />'],
     ['Tabs', 'Keyboard-friendly views in the same context.', '<Tabs label="Project views" tabs={[{id:"overview",label:"Overview",content:"Project overview"},{id:"activity",label:"Activity",content:"No recent activity"}]} />'],
     ['Breadcrumbs', 'A readable path through your workspace.', '<Breadcrumbs items={[{label:"Library",href:"#catalog"},{label:"Components"}]} />'],
     ['MenuItem', 'Selection and actions inside a menu.', '<div role="menu" aria-label="Project menu"><MenuItem selected={selected} onSelect={() => setSelected(!selected)}>Pin project</MenuItem></div>', 'const [selected, setSelected] = useState(false);'],
@@ -57,6 +60,7 @@ const groups = {
   ],
   'Data display': [
     ['AvatarV2', 'An identity visual with image, initials and glyph fallback.', '<AvatarV2 alt="Ada Lovelace" initials="AL" size="lg" />'],
+    ['ListItemV2', 'A composable list row with start and end slots and an optional link or button.', '<ListItemV2 density="comfortable" title="Atlas" secondary="Updated today" href="#atlas" start={<CheckboxV2 shape="circle" aria-label="Select Atlas" />} />', '', ['CheckboxV2']],
     ['RecordRow', 'A record, its metadata, and its current state.', '<RecordRow title="Atlas" metadata="Updated just now" status={<StatusChip tone="success">Ready</StatusChip>} />', '', ['StatusChip']],
     ['KeyValueRow', 'Readable pairs of labels and values.', '<KeyValueRow label="Environment" value="Development" />'],
     ['TableRow', 'Semantic cells for your own table composition.', '<table><caption>Projects</caption><tbody><TableRow cells={["Atlas", "Ready"]} /></tbody></table>'],

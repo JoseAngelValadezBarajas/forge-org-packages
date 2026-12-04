@@ -2,6 +2,8 @@ import React from 'react';
 import { Demo } from '../demos.js';
 import { ButtonV2Host } from './button-v2.js';
 import { FeedbackComparison } from './feedback-comparison.js';
+import { FormFieldV2Host, TextareaV2Host } from './forms-v2.js';
+import { ListItemV2Host, NavigationItemV2Host } from './adaptive-v2.js';
 import { AlertV2Host, BadgeV2Host, CardV2Host, TabsV2Host } from './display-v2.js';
 import { CheckboxV2Host, SelectV2Host, SwitchV2Host, TextInputV2Host } from './form-controls-v2.js';
 import { DialogV2Host, DropdownMenuV2Host, PopoverV2Host, TooltipV2Host } from './overlays-v2.js';
@@ -18,6 +20,9 @@ const customPages = {
   DialogV2: DialogV2Host,
   DropdownMenuV2: DropdownMenuV2Host,
   FeedbackStateV2: FeedbackComparison,
+  FormFieldV2: FormFieldV2Host,
+  ListItemV2: ListItemV2Host,
+  NavigationItemV2: NavigationItemV2Host,
   PopoverV2: PopoverV2Host,
   ProgressV2: ProgressV2Host,
   SelectV2: SelectV2Host,
@@ -25,6 +30,7 @@ const customPages = {
   SnackbarV2: SnackbarV2Host,
   SwitchV2: SwitchV2Host,
   TabsV2: TabsV2Host,
+  TextareaV2: TextareaV2Host,
   TextInputV2: TextInputV2Host,
   TooltipV2: TooltipV2Host,
 };

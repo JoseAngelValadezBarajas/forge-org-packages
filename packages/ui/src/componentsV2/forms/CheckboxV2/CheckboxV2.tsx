@@ -10,14 +10,18 @@ import {
 import type { SelectionControlName } from '../selectionControl';
 import styles from './CheckboxV2.module.css';
 
+export type CheckboxV2Shape = 'square' | 'circle';
+
 type CheckboxV2Base = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size' | 'children'> & {
   indeterminate?: boolean;
+  /** Presentation only. The control stays a native checkbox. Defaults to "square". */
+  shape?: CheckboxV2Shape;
 };
 
 export type CheckboxV2Props = CheckboxV2Base & SelectionControlName;
 
 export const CheckboxV2 = forwardRef<HTMLInputElement, CheckboxV2Props>(function CheckboxV2(
-  { indeterminate = false, className, style, children, onChange, ...props },
+  { indeterminate = false, shape = 'square', className, style, children, onChange, ...props },
   ref,
 ) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -38,6 +42,7 @@ export const CheckboxV2 = forwardRef<HTMLInputElement, CheckboxV2Props>(function
       className={[styles.root, className].filter(Boolean).join(' ')}
       style={style}
       data-disabled={props.disabled || undefined}
+      data-shape={shape === 'circle' ? 'circle' : undefined}
     >
       <span className={styles.target}>
         <input {...props} ref={inputRef} type="checkbox" onChange={handleChange} className={styles.input} />
